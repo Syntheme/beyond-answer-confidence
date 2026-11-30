@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue builds a temporary branch and waits for the required
+  # checks there; without this trigger they never report and every queued
+  # pull request times out.
+  merge_group:
   workflow_dispatch:
 
 # Deny everything by default; each job asks only for what it needs.
