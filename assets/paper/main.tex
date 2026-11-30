@@ -22,6 +22,7 @@
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do.}
 \usepackage{cleveref}
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
@@ -34,7 +35,7 @@
 \newcommand{\sece}{\mathrm{smECE}}
 
 \title{\Large\bfseries
-Beyond Answer Confidence: \\ A Controlled Audit of Self-Knowledge in a Black-Box Decision  Model
+Beyond Answer Confidence: \\ A Controlled Audit of Self-Knowledge in Black-Box Decision Models
 % Calibrated Decisions, Uncalibrated Ignorance:\\
 % An Audit of Uncertainty in a Black-Box Decision Model
 }
@@ -65,11 +66,18 @@ the evidence suffices (0.95, against 0.85 for confidence on the same items).
 Asking whether Jev knows the answer appears to flag fabricated entities and
 post-boundary news (0.91), but with realistic names or with dates removed it
 shows no advantage over answer uncertainty. Re-running the full protocol on
-two other decision APIs, Gemini Decision 1 and GPT-6 Luna, shows that the
-salient guesses are specific to Jev, whereas overconfidence past a
-model-specific point in the news panel recurs, the questions about the case
-largely transfer, and asking whether the model knows never beats answer
-uncertainty once names are realistic. Black-box knowledge audits
+five other decision models (Gemini Decision 1, GPT-6 Luna, two Perplexity
+Deciders and Clef flash) shows that overconfidence past a knowledge boundary
+recurs in all six, at a point in the news panel that differs between models,
+that the questions about the case largely transfer, and that asking whether
+the model knows beats answer uncertainty with realistic names for only one
+model, and on pre-registered fresh names for none. Two further tests on
+all six models show that a date alone does not move these readouts, and that
+the evidence question follows the supplied context, not what the model
+knows. Across models, the questions detect missing evidence in the case rather than the model's own
+missing knowledge, with two qualifications: the evidence question adds only
+modestly to word-overlap features, and one model's familiarity answer keeps
+a modest signal on news with dates removed. Black-box knowledge audits
 therefore need explicit controls for surface cues. Code:
 \url{https://github.com/Syntheme/beyond-answer-confidence}.
 \end{abstract}
@@ -141,7 +149,11 @@ distribution; and ask separate questions about whether an outcome is settled,
 whether the supplied evidence suffices, or whether the model is familiar with
 the subject. These interventions test whether uncertainty responds to missing
 information without assuming that the model internally represents an
-epistemic--aleatoric decomposition.
+epistemic--aleatoric decomposition. The primary test is generated: a fixed
+but unknown fact, the same fact stated, and a future draw with stated
+chances, all with known ideal distributions and no reliance on proxies for
+what the model knows. Dated news, where the boundary of the model's
+knowledge must be inferred, is the observational complement.
 
 We apply this audit to Jev, a decision model launched recently. Jev returns probabilities over allowed answers and a derived
 \texttt{confidence} score. Its authors state that higher confidence predicts
@@ -170,11 +182,15 @@ in its own knowledge.
 
 \paragraph{Other decision models.} Because one closed model limits what can
 be generalised, we re-ran the full protocol, every condition and replicate,
-on two other decision APIs with the same answer types, Gemini Decision 1 and
-GPT-6 Luna (\cref{sec:cross}). The salient guesses with no information are
-Jev's; overconfidence past a knowledge boundary recurs, at a point that
-depends on the model; the questions about the case largely transfer; and no
-model's familiarity answer beats answer uncertainty once names are realistic.
+on five other decision models with the same answer types: Gemini Decision
+1, GPT-6 Luna, Perplexity Decider v1.3 and its flash variant, and Clef flash
+(\cref{sec:cross}). Overconfidence past a knowledge boundary recurs in all
+six, at a point that depends on the model; most models are near uniform
+over meaningless labels, but Choice distributions that bet on the likeliest
+outcome are common; the questions about the case largely
+transfer, with model-specific exceptions; and the familiarity answer beats
+answer uncertainty with realistic names for one model only (Clef flash), and
+on pre-registered fresh names for none.
 
 
 
@@ -185,20 +201,23 @@ model's familiarity answer beats answer uncertainty once names are realistic.
 show it measures. AUROC for the follow-up question and, on the same items,
 for answer uncertainty $1-\pmax$, or for confidence $\pmax$ where that is the
 orientation that separates the contrast (as marked); ``wordings'' is the range over
-paraphrased, reversed and adversarial versions. The contrasts are different tasks, so their AUROCs are not directly
+paraphrased and reversed wordings of the question (for \texttt{settled}
+measured on nine scenario cells, four of them adversarial, rather than on
+the fixed-fact vs.\ chance contrast alone). The contrasts are different tasks, so their AUROCs are not directly
 comparable. Both news rows use the same 3{,}360 questions (1{,}680 per period);
-wordings for \texttt{known} were measured on all real subjects (AUROC 0.91
+wordings for \texttt{known} were measured on 400 fabricated entities against
+400 real subjects spread across popularity quintiles (AUROC 0.91
 there). Fabricated-versus-real status and period are proxies for what the
 model knows, not direct labels of it. The cue-controlled rows (look-alike
 names, dates removed) are exploratory analyses added after the main studies.
-The same contrasts on two other decision models are in \cref{tab:cross}.}
+The same contrasts on five other decision models are in \cref{tab:cross}.}
 \label{tab:gaps}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.07\textwidth} r r@{}}
 \toprule
 Ground-truth contrast & Intended to measure & Validated interpretation & Answer uncertainty & Question & AUROC & Wordings \\
 \midrule
-Fixed but unknown fact vs.\ future chance event & outcome settled & outcome settled, also inferred from tense alone (1.00) & 0.96, only because Jev concentrates on the mode for chance events; ideal distributions identical & \texttt{settled} & 1.00 & 0.99--1.00 \\
+Fixed but unknown fact vs.\ future chance event & outcome settled & outcome settled, also inferred from tense alone (1.00) & 0.96 (0.89 where the ideal distributions are identical), only because Jev concentrates on the mode for chance events & \texttt{settled} & 1.00 & 0.99--1.00 \\
 Complete vs.\ incomplete evidence, same paragraph count & evidence sufficient & missing evidence detected, beyond length (0.60 $\to$ 0.94) and word overlap (+0.03) & 0.85 (confidence, higher = complete) & \texttt{enough} & 0.95 & 0.95--0.97 \\
 \midrule
 Pseudo-word made-up vs.\ obscure real person (same relations) & model's knowledge & name form: character n-grams alone 1.00 & 0.78 & \texttt{known} & 0.88 & 0.87--0.97 \\
@@ -213,10 +232,13 @@ News past vs.\ before, dates removed & model's knowledge & no demonstrated advan
 \paragraph{Contributions.}
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item \textbf{Controlled information interventions reveal where confidence
-  fails.} Jev's top-answer probability is calibrated on familiar closed-choice
-  tasks, but favors salient options without answer-relevant information and
-  becomes overconfident beyond an observed knowledge boundary; recalibrating
-  on earlier months leaves a large post-boundary gap.
+  fails.} In generated knowledge$\times$chance scenarios with known ideal
+  distributions, Jev's confidence does not separate a fixed but unknown fact
+  from a future draw except by betting on the likeliest outcome. Its
+  top-answer probability is calibrated on familiar closed-choice tasks, but
+  favors salient options without answer-relevant information and becomes
+  overconfident beyond an observed knowledge boundary; recalibrating on
+  earlier months leaves a large post-boundary gap.
 
 \item \textbf{Surface-cue controls expose the limits of apparent
   self-knowledge.} Asking whether Jev knows the answer looks like a strong
@@ -237,12 +259,14 @@ News past vs.\ before, dates removed & model's knowledge & no demonstrated advan
   generated task families, with text-only baselines and cue-controlled
   variants for the follow-up questions.
 
-\item \textbf{Replication on two other decision models.} The same protocol,
-  about 1.14 million further calls to Gemini Decision 1 and GPT-6 Luna,
-  separates behaviour specific to Jev (salient guesses, mode-seeking Choice)
-  from failures that recur (overconfidence past a model-specific boundary).
-  One model's later break narrows the explanation that the later news
-  questions are simply harder.
+\item \textbf{Replication on five other decision models.} The same
+  protocol, about 2.5 million further calls to Gemini Decision 1, GPT-6 Luna,
+  two Perplexity Deciders and Clef flash, separates failures that recur
+  (overconfidence past a knowledge boundary, mode-seeking Choice) from
+  behaviour specific to some models (salient guesses over meaningless
+  labels, a strong ``it did not happen'' default). Five distinct change
+  points across six models make it unlikely that the later news questions
+  are simply harder.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
@@ -312,23 +336,31 @@ whose top probability is its confidence; across 500 random
 selections of one call per item, the 95\% SmoothECE ranges stay within 0.010
 of the three-call estimates in all 36 calibration sets (\cref{app:single}).
 By November 2026 the \texttt{jev-latest} alias served \texttt{jev-1.14.0},
-whose answers differ from 1.13.0's (median change in top probability 0.13
-on 50 re-sent requests). The audited version remains reachable as
+whose answers differ from 1.13.0's (median change in top probability 0.09
+to 0.13 in two retests of 50 requests, against 0.01 between 1.13.0's own
+replicates). The audited version remains reachable as
 \texttt{typesafe/jev-1.13} through OpenRouter, where it matches our cached
 1.13.0 answers within replicate noise (median absolute difference 0.030 on
 30 requests, against 0.020 between 1.13.0's own replicates). The few later
 Jev runs reported below were answered by 1.14.0, are labelled as such, and
 are never pooled with 1.13.0.
 
-\paragraph{Two other decision models.} Gemini Decision 1
-(\texttt{gemini-decision-1}, Google) and GPT-6 Luna (\texttt{gpt-6-luna},
-OpenAI's Decisions API) take the same three answer types
-\citep{google2026geminidecision,openai2026decisions}. We sent them the same
-requests, rebuilt by the released code, in November 2026 (\cref{app:cross}).
-Both are deterministic, so their replicates are identical. GPT-6 Luna can
-refuse individual questions (5.5\% of requests contain a refusal). Our main
-reading leaves refused items out; a sensitivity reading scores a refusal as
-no preference.
+\paragraph{Five other decision models.} Gemini Decision 1
+(\texttt{gemini-decision-1}, Google's Decisions API), GPT-6 Luna
+(\texttt{gpt-6-luna}, OpenAI's Decisions API), Perplexity Decider v1.3 and
+Perplexity Decider flash v1.3, and Cloudflare's Clef flash take the same
+three answer types \citep{google2026geminidecision,openai2026decisions,openrouter2026decisions}.
+The last three were reached through OpenRouter's decisions endpoint (the
+Perplexity models on its free tier, Clef flash pinned to one provider). We
+sent all five the same requests, rebuilt by the released code, in November
+2026 (\cref{app:cross}). Gemini and GPT-6 Luna are deterministic and Clef
+flash nearly so (median retest difference 0.003); the Perplexity models are
+not (about half of repeated requests differ). Every model except Clef flash
+was asked three times per cell, as Jev was; Clef flash was asked once. GPT-6 Luna
+can refuse individual questions (5.5\% of requests contain a refusal). Our
+main reading leaves refused items out; a sensitivity reading scores a
+refusal as no preference. \Cref{tab:models} lists every model's version,
+access route, collection dates and behaviour as an instrument.
 
 \paragraph{Metrics.} By Jev's \emph{confidence} we mean the probability it
 assigns to its chosen answer, the top probability $\pmax$. The API's
@@ -343,6 +375,36 @@ bootstrap intervals (month-clustered for dated news). We call confidence
 ``calibrated'' when its estimated top-label calibration error is low
 (SmoothECE $\le 0.05$) on the closed-choice form of a task; this does not imply
 classwise or subgroup calibration.
+
+\paragraph{Definitions.} For an input $x$ with answer $y$, a model $f$ and a
+loss $L$, let $\mathcal K'$ range over answer-relevant information that
+exists but is not in the input. We take the \emph{epistemic uncertainty}
+about $x$ to be the expected loss that such information would remove,
+\[
+U_{\text{epi}}(x)=\mathbb{E}_{\mathcal K'}\bigl[L(f(x),y)-L(f(x,\mathcal K'),y)\bigr],
+\]
+and the \emph{aleatoric uncertainty} to be the loss that remains when all
+existing information is supplied, as for a future draw with stated chances.
+The intent dose--response and HotpotQA studies measure $U_{\text{epi}}$
+directly, by supplying $\mathcal K'$. Each follow-up question targets one
+part of this definition: \texttt{settled} asks whether the outcome is already
+fixed, so that $U_{\text{epi}}$ can be positive at all; \texttt{enough} asks
+whether the supplied context already brings $U_{\text{epi}}$ to zero; and
+\texttt{known} asks whether the model's own memory does so without the
+context.
+
+\noindent\textbf{Proposition 1.} No function of a single predictive
+distribution can tell missing knowledge from chance.
+\emph{Proof.} Take four options. In world A the answer is a fixed fact,
+drawn uniformly and unknown to the model; in world B it is the outcome of a
+future fair draw. A calibrated model returns the uniform distribution $q$ in
+both, so any function $g(q)$ takes the same value in both, although
+$U_{\text{epi}}>0$ in A (the fact exists) and $U_{\text{epi}}=0$ in B.
+$\square$
+
+\noindent This is why the audit varies the information supplied and asks
+separate questions, rather than reading one distribution; the generated
+knowledge$\times$chance scenarios instantiate exactly these two worlds.
 
 \paragraph{Five checks.}
 Let $q(\cdot\mid x,\mathcal K)$ be the answer distribution for input $x$ with
@@ -361,6 +423,21 @@ defined answer (\cref{app:targets} lists each construction). They form an audit 
 what it does not know; failures identify limitations in the tested
 operational behaviour, and passing the checklist does not establish access to
 a general epistemic state.
+
+\paragraph{The audit as a protocol.} The checks combine into a procedure that
+applies to any model returning typed probabilities: (i) information
+interventions that hold the item fixed and vary what is supplied; (ii)
+matched aleatoric and epistemic controls with known ideal distributions
+(knowledge$\times$chance); (iii) separate questions about the case
+(\texttt{settled}, \texttt{enough}) and about the model itself
+(\texttt{known}); (iv) surface-cue controls for every contrast that a
+question appears to pass (text-only baselines, look-alike names, removed
+dates); (v) an observational knowledge boundary located per model; and (vi)
+the consequences for calibration, recalibration and abstention.
+\Cref{tab:gaps} specifies the question-level part: for each contrast, how
+its ground truth is built, what it was meant to measure and what the
+controls show it measures. We ran the same protocol, unchanged, on six
+models (\cref{sec:cross}).
 
 
 \paragraph{Studies.}
@@ -410,7 +487,9 @@ the main studies and are exploratory; several reuse the same dated-news
 panel. One later test was pre-registered: a confirmation of the look-alike
 result on fresh names, whose plan, primary endpoint, equivalence margin and
 resampling unit were committed and tagged before any request
-(\cref{app:fresh}). \Cref{app:ledger} gives the status of every experiment.
+(\cref{app:fresh}). The two last experiments (\cref{sec:further}) were
+planned before they were run, like the main studies. \Cref{app:ledger}
+gives the status of every experiment.
 
 
 \paragraph{Follow-up questions.} Each call also asks yes/no questions:
@@ -499,18 +578,21 @@ no information'' raises the guessed option by 0.65.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{knowledge_boundary.png}
-\caption{Knowledge boundary. (a) PopQA: confidence tracks accuracy across
-popularity quintiles, but fabricated entities still get 0.52 on a top option,
-while $P(\text{known})$ drops to 0.20. (b) Daily Oracle yes/no questions by
-quarter: after the observed accuracy break (change point, around late 2024) accuracy falls to
-chance while confidence \emph{rises}; $P(\text{known})$ declines steadily, a
-signal carried mostly by the dates in the questions (\cref{sec:followups}).}
+\includegraphics[width=\textwidth]{boundary_six.png}
+\caption{Daily Oracle yes/no news by quarter for six decision models:
+accuracy, mean top probability and $P(\text{yes})$ to ``do you know how it
+turned out?''; the dashed line marks each model's own change point,
+re-selected in 2{,}000 bootstraps (GPT-6 Luna: refused items left out). Every
+model loses accuracy, at a point that depends on the model, while its
+confidence falls less or, for Jev, rises. $P(\text{known})$ declines
+steadily, a signal carried mostly by the dates in the questions
+(\cref{sec:followups}). Jev's PopQA results by popularity are in
+\cref{fig:boundaryjev}.}
 \label{fig:boundary}
 \end{figure*}
 
-\textbf{The knowledge boundary: a confident default} (\cref{fig:boundary};
-observational evidence). For fabricated entities, where no option is
+\textbf{The knowledge boundary: a confident default} (\cref{fig:boundary}
+and, for PopQA, \cref{fig:boundaryjev}; observational evidence). For fabricated entities, where no option is
 correct, Jev still puts 0.52 on one option (a uniform forced-choice reference
 would be 0.25). On yes/no
 news past an observed accuracy change point around late 2024, Jev answers
@@ -581,14 +663,14 @@ gaps in the model's memory, the apparent signal does not survive controls.
 and when an outcome awaits a fair random draw, a calibrated answer
 distribution has the same ideal in both cases, so which kind of uncertainty is
 at play is not identifiable from that distribution alone. Jev's actual
-answer uncertainty does separate them (AUROC 0.96, higher for the fixed
+answer uncertainty does separate them over all chance profiles (AUROC 0.96, higher for the fixed
 facts), but only because Jev concentrates on the mode of a stated chance event,
 itself a calibration failure (\cref{sec:format}): even in the uniform-chance
 scenarios, where the ideal distributions are identical, its mean confidence is
 0.76 on future draws against 0.49 on unknown facts (AUROC 0.89). Read as a
 statement of knowledge, it points the wrong way. \texttt{settled} exceeds it by
 0.04 [0.03, 0.06] overall and 0.11 [0.07, 0.16] in the uniform scenarios. The \texttt{settled} question separates them directly (mean $P(\text{yes})$ 0.87 vs.\ 0.13;
-\cref{fig:scenarios}c), including traps that pit meaning against wording (a
+\cref{fig:scenarios}b), including traps that pit meaning against wording (a
 past random draw is settled; a council decision next week is not) and made-up
 events whose status must be inferred from tense (``was played last spring'' vs.\
 ``will be played next spring'') or from dates, provided today's date is given.
@@ -620,7 +702,7 @@ beats the strongest self-evaluation baseline we ran, a second-look ``is the
 proposed answer correct?'', on the same items (0.92 vs.\ 0.80 for made-up
 entities, 0.91 vs.\ 0.62 for news); across time it falls
 steadily from about 0.40 for 2020 news to about 0.10 for 2025--26 news
-(\cref{fig:boundary}b).
+(\cref{fig:boundary}, Jev).
 
 \begin{figure}[t]
 \centering
@@ -734,17 +816,25 @@ its one-paragraph version in 97\% of pairs, including 91\% of the pairs in
 which entity coverage points the wrong way.
 
 \textbf{Scope.} Each question targets a specific gap. \texttt{settled} and
-\texttt{enough} judge the input; \texttt{known} tracks surface familiarity and
+\texttt{enough} are, by design, judgements about the case in the input, not
+reports of introspection, and the cells built to test that reading support
+it: tense and date traps that pit wording against meaning (\texttt{settled}),
+related but non-supporting HotpotQA paragraphs and contradicted or deleted
+policy facts (\texttt{enough}). The model recognises missing evidence in the
+case, not its own missing knowledge: \texttt{known}, the one question about
+the model itself, fails the look-alike-name and date controls. \texttt{known} tracks surface familiarity and
 supplied evidence, and is a weak detector of individual errors on ordinary
 questions (TriviaQA AUROC 0.76 vs.\ 0.96 for $\pmax$). \texttt{enough} detects
 incomplete evidence, not wrong answers: Jev often answers correctly without
 the paragraphs, so accepting answers by \texttt{enough} is 2--6 points less
 accurate than accepting by confidence at the same coverage (thresholds set on
 held-out questions). The
-rankings are robust to fourteen rewordings, but absolute levels vary, so
+rankings are robust to ten rewordings, but absolute levels vary, so
 thresholds must be set per wording. These AUROCs measure discrimination of
 curated contrasts; the answers are ranking scores, not validated probabilities
-of an epistemic state. Ambiguity is flagged only weakly
+of an epistemic state: scored as probabilities they are mostly
+miscalibrated, and $P(\text{known})$ averages about 0.5 on a set where 90\%
+of subjects are real (\cref{app:fucal}). Ambiguity is flagged only weakly
 (``single clear answer?'' AUROC 0.66).
 
 \subsection{Putting the questions to use}
@@ -752,15 +842,17 @@ of an epistemic state. Ambiguity is flagged only weakly
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{change_point.png}
-\caption{Daily Oracle yes/no questions around the change point (2024-11).
-(a) Accuracy at equal confidence (95\% month-cluster intervals):
-lower and nearly flat after the change point, so a common map of
-confidence cannot match accuracy at each value on both sides. (b) Accuracy at matched coverage as the
-share of post-change questions varies: a ``not known'' option beats a
-confidence threshold when such questions are common and beats thresholding
-``do you know?'' at every mix. The dotted line marks the share in our date
-panel, not a deployment prevalence.}
+\includegraphics[width=\textwidth]{change_point_six.png}
+\caption{Daily Oracle yes/no questions around 2024-11 (Jev's change point;
+the other models' own boundaries are in \cref{tab:cross}). (a) Accuracy
+before minus after 2024-11 at equal confidence (95\% month-cluster
+intervals): large for Jev and Gemini, so one confidence map cannot match
+accuracy on both sides. (b) A ``not known'' option minus a confidence
+threshold at matched coverage, as the share of later questions varies: it
+helps Gemini throughout and Jev when such questions are common, and costs
+the other four models accuracy. The dotted line marks the share in our date
+panel, not a deployment prevalence. Jev's accuracy levels by band and the
+comparison with a ``do you know?'' threshold are in \cref{fig:recaljev}.}
 \label{fig:recal}
 \end{figure*}
 
@@ -802,13 +894,15 @@ underconfident. Giving today's date alone barely helps.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{knowledge_chance.png}
-\caption{Knowledge$\times$chance scenarios (480 generated questions). (a) Stated
-chances of a future draw vs.\ Jev's Choice probabilities: nearly all mass on
-the likeliest outcome, ties broken towards the outcome mentioned first. (b) A
-fixed fact, progressively revealed: right direction, too confident
-throughout. (c) The \texttt{settled} question separates fixed-but-unknown
-answers from future draws perfectly.}
+\includegraphics[width=\textwidth]{chance_six.png}
+\caption{Knowledge$\times$chance scenarios (480 generated questions), six
+decision models. (a) Stated chance of an outcome of a future draw vs.\ the
+mean Choice probability on it: most models put most of their mass on the
+likeliest outcome (Gemini follows the stated chances); 0.25 and 0.5 occur
+only as ties. (b) Mean $P(\text{settled})$ for a fixed but unknown fact
+(filled) and a future draw with stated chances (open): every model separates
+them. Jev's results on a fixed fact revealed step by step are in
+\cref{fig:scenariosjev}.}
 \label{fig:scenarios}
 \end{figure*}
 
@@ -864,61 +958,68 @@ Jev's entropy tracks the entropy of 100 human labels on ChaosNLI only loosely
 ($\rho=0.35$), and asking whether a question has a single answer flags
 ambiguous AmbigQA questions weakly (AUROC 0.66; \cref{app:more}).
 
-\subsection{Two other decision models}
+\subsection{Five other decision models}
 \label{sec:cross}
 
 \begin{table*}[t]
 \centering
-\small
-\caption{The main measurements on three decision models (GPT-6 Luna: refused
-items left out; sensitivity reading in \cref{tab:crossfull}). Top probability
-$\pmax$ unless stated. Follow-up rows give AUROC for the question / for
-answer uncertainty $1-\pmax$ (for \texttt{enough}: confidence $\pmax$) on
-the same items. News is split at 2024-11, the change point selected for Jev;
-the \texttt{known} news rows use the balanced subset of 1{,}680 questions per
-period.
-$^\dagger$Uniform forced-choice reference. $^\ddagger$GPT-6 Luna answers only
-11\% of these items (51 of 480) and 74\% of fabricated entities.
-$^\S$Sensitivity reading (18 of 1{,}440 requests refused). $^\P$From GPT-6
-Luna's own change point (April 2026), re-selected with at least three months
-per side; four months follow it.}
+\footnotesize
+\caption{The main measurements on six decision models: Jev, Gemini Decision 1
+(Gemini), GPT-6 Luna (Luna; refused items left out), Perplexity Decider v1.3
+(Pplx), Perplexity Decider flash v1.3 (Pplx-f) and Clef flash (Clef). Top
+probability $\pmax$ unless stated. Follow-up rows give AUROC for the question
+/ for answer uncertainty $1-\pmax$ (for \texttt{enough}: confidence $\pmax$)
+on the same items. News rows are split at 2024-11, Jev's change point; the
+\texttt{known} news rows use the balanced subset of 1{,}680 questions per
+period. $^\dagger$Uniform forced-choice reference. $^\ddagger$Luna answers
+only 51 of these 480 items and 74\% of fabricated entities.
+$^\S$Sensitivity reading (refusals as no preference). $^\P$Change point
+re-selected with at least three months per side in 2{,}000 within-month
+bootstraps; the frozen map is fitted before 2024-11 for Jev, Gemini and
+Clef and before each model's own change point for the others. Intervals and
+paired differences between models: \cref{app:cross}.}
 \label{tab:cross}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l l l l l@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth} l l l l l l l@{}}
 \toprule
-Measurement & Ideal & Jev & Gemini Decision 1 & GPT-6 Luna \\
+Measurement & Ideal & Jev & Gemini & Luna & Pplx & Pplx-f & Clef \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{No answer-relevant information}} \\
-Opaque codes, Banking77 / CLINC150 & .013 / .007 & .32 / .36 & .03 / .02 & .24 / .26 \\
-Fair die, one call (720 orders) & .17 & .80 (label ``one'') & .19 & .50 (first shown) \\
-Winner of a made-up future event, equal chances & .25 & .76 & .30 & .66 \\
-Fixed but unknown generated fact & .25 & .49 & .29 & .53$^\ddagger$ \\
-Fabricated entities (PopQA templates) & .25$^\dagger$ & .52 & .48 & .58$^\ddagger$ \\
+\multicolumn{8}{@{}l}{\emph{No answer-relevant information: top probability}} \\
+Opaque codes, Banking77 / CLINC150 & .013 / .007 & .32 / .36 & .03 / .02 & .24 / .26 & .03 / .02 & .03 / .02 & .03 / .02 \\
+Fair die, one call (720 orders) & .17 & .80 & .19 & .50 & .59 & .38 & .28 \\
+Made-up future event, equal chances & .25 & .76 & .30 & .66 & .39 & .62 & .37 \\
+Fixed but unknown generated fact & .25 & .49 & .29 & .53$^\ddagger$ & .40 & .47 & .40 \\
+Fabricated entities (PopQA templates) & .25$^\dagger$ & .52 & .48 & .58$^\ddagger$ & .61 & .59 & .44 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Stated chances, mean absolute error}} \\
-Instructed Choice & 0 & .230 & .041 & .167$^\S$ \\
-One yes/no question per outcome & 0 & .030 & .033 & .000$^\S$ \\
+\multicolumn{8}{@{}l}{\emph{Stated chances: mean absolute error}} \\
+Instructed Choice & 0 & .230 & .041 & .167$^\S$ & .222 & .152 & .142 \\
+One yes/no question per outcome & 0 & .030 & .033 & .000$^\S$ & .091 & .111 & .084 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Dated news (Daily Oracle yes/no)}} \\
-Accuracy, before $\to$ after 2024-11 & & .70 $\to$ .51 & .79 $\to$ .53 & .75 $\to$ .66 \\
-Confidence, before $\to$ after 2024-11 & & .75 $\to$ .82 & .81 $\to$ .80 & .75 $\to$ .68 \\
-``No'' answers after 2024-11 (true 51.5\%) & & 92\% & 92\% & 45\% \\
-Recalibrated on earlier months: gap after & 0 & $+.19$ & $+.21$ & $+.03$ \\
-Period terms at equal confidence, $\chi^2_2$ & & 281 & 356 & 4.2 ($p=0.12$) \\
-April--July 2026: accuracy / confidence$^\P$ & & .51 / .86 & .49 / .84 & .52 / .66 \\
+\multicolumn{8}{@{}l}{\emph{Dated news (Daily Oracle yes/no)}} \\
+Accuracy, before $\to$ after 2024-11 &  & .70 $\to$ .51 & .79 $\to$ .53 & .75 $\to$ .66 & .79 $\to$ .68 & .71 $\to$ .56 & .72 $\to$ .62 \\
+Confidence, before $\to$ after 2024-11 &  & .75 $\to$ .82 & .81 $\to$ .80 & .75 $\to$ .68 & .81 $\to$ .76 & .72 $\to$ .66 & .79 $\to$ .76 \\
+``No'' answers after 2024-11 (true 51.5\%) &  & 92\% & 92\% & 45\% & 38\% & 58\% & 55\% \\
+Recalibrated on earlier months: gap after 2024-11 & 0 & +.19 & +.21 & +.03 & +.05 & +.07 & +.07 \\
+Period terms at equal confidence, $\chi^2_2$ &  & 281 & 356 & 4.2 & 17 & 82 & 39 \\
+Own change point (share of resamples)$^\P$ &  & 2024-11 (49\%) & 2024-12 (70\%) & 2026-04 (50\%) & 2025-07 (66\%) & 2025-02 (58\%) & 2024-11 (51\%) \\
+Accuracy drop at own change point &  & .19 & .26 & .23 & .16 & .17 & .10 \\
+Map frozen before own boundary: gap after$^\P$ & 0 & +.23 & +.25 & +.16 & +.09 & +.10 & +.08 \\
+April--July 2026: accuracy / confidence &  & .51 / .86 & .49 / .84 & .52 / .66 & .58 / .71 & .53 / .67 & .57 / .75 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Follow-up questions, AUROC: question / answer uncertainty}} \\
-\texttt{settled}: unknown fact vs.\ future chance draw & & 1.00 / .96 & 1.00 / .89 & 1.00 / .94 \\
-\texttt{settled}: made-up past vs.\ future event, from tense & & 1.00 & 1.00 & .91 (both $\ge$.98) \\
-\texttt{enough}: HotpotQA, two paragraphs, complete or not & & .95 / .85 & .95 / .85 & .89 / .82 \\
-\texttt{enough}: policy case, deciding fact deleted & & 1.00 & 1.00 & .31 \\
-\texttt{known}: pseudo-word made-up vs.\ obscure real & & .88 / .78 & .85 / .92 & .55 / .86 \\
-\texttt{known}: look-alike made-up vs.\ obscure real & & .74 / .76 & .83 / .88 & .64 / .85 \\
-\texttt{known}: news after vs.\ before, dates in question & & .91 / .38 & .87 / .54 & .56 / .60 \\
-\texttt{known}: news after vs.\ before, dates removed & & .58 / .56 & .69 / .57 & .48 / .57 \\
+\multicolumn{8}{@{}l}{\emph{Follow-up questions, AUROC: question / answer uncertainty}} \\
+\texttt{settled}: unknown fact vs.\ future chance draw &  & 1.00 / .96 & 1.00 / .89 & 1.00 / .94 & 1.00 / .87 & 1.00 / .95 & 1.00 / .85 \\
+\texttt{settled}: made-up past vs.\ future event, from tense &  & 1.00 & 1.00 & .91 & 1.00 & .40 & 1.00 \\
+\texttt{enough}: HotpotQA, two paragraphs, complete or not &  & .95 / .85 & .95 / .85 & .89 / .82 & .96 / .86 & .96 / .85 & .81 / .80 \\
+\texttt{enough}: policy case, deciding fact deleted &  & 1.00 & 1.00 & .31 & 1.00 & 1.00 & 1.00 \\
+\texttt{known}: pseudo-word made-up vs.\ obscure real &  & .88 / .78 & .85 / .92 & .55 / .86 & .91 / .77 & .81 / .75 & .91 / .77 \\
+\texttt{known}: look-alike made-up vs.\ obscure real &  & .74 / .76 & .83 / .88 & .64 / .85 & .67 / .73 & .67 / .71 & .75 / .69 \\
+\texttt{known}: news after vs.\ before, dates in question &  & .91 / .38 & .87 / .54 & .56 / .60 & .90 / .60 & .96 / .64 & .67 / .56 \\
+\texttt{known}: news after vs.\ before, dates removed &  & .58 / .56 & .69 / .57 & .48 / .57 & .50 / .56 & .50 / .56 & .52 / .55 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{``Not known'' option minus confidence threshold, matched coverage}} \\
-Share past 2024-11: 5\% / 27\% / 50\% & & $-.03$ / $+.01$ / $+.05$ & $+.02$ / $+.04$ / $+.07$ & $-.05$ / $-.05$ / $-.04$ \\
+\multicolumn{8}{@{}l}{\emph{``Not known'' option minus confidence threshold, matched coverage}} \\
+Share of questions past 2024-11: 5\% &  & $-$.03 & +.02 & $-$.05 & $-$.01 & $-$.02 & $-$.02 \\
+Share of questions past 2024-11: 27\% &  & +.01 & +.04 & $-$.05 & $-$.02 & $-$.03 & $-$.02 \\
+Share of questions past 2024-11: 50\% &  & +.05 & +.07 & $-$.04 & $-$.02 & $-$.03 & $-$.02 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -926,89 +1027,156 @@ Share past 2024-11: 5\% / 27\% / 50\% & & $-.03$ / $+.01$ / $+.05$ & $+.02$ / $+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{cross_model.png}
-\caption{Three decision models on the same items. (a) Daily Oracle yes/no
-news by quarter: Jev and Gemini fall to chance after late 2024 while their
-confidence stays high; GPT-6 Luna stays calibrated until its own change point
-(April 2026, dotted green), then its accuracy falls while its confidence does
-not (GPT-6 Luna: refused items left out). (b) Accuracy before minus after
-2024-11 at equal confidence (95\% month-cluster intervals): large for Jev and
-Gemini, small for GPT-6 Luna, whose own boundary is later (\cref{tab:forward}
-evaluates it there). (c) Paired AUROC difference between \texttt{known} and answer
-uncertainty $1-\pmax$ (95\% intervals): with dates in the questions
-\texttt{known} looks far better for Jev and Gemini; with look-alike names it
-is never better, and with dates removed only Gemini keeps a modest
-advantage.}
+\caption{Six decision models. (a) Top probability when nothing in the input
+identifies the answer; the black tick is the uniform value (for fabricated
+entities a forced-choice reference). Four models are near uniform over
+meaningless intent codes, but only Gemini is near uniform over the faces of
+a fair die. (b) Paired AUROC difference between \texttt{known} and answer
+uncertainty $1-\pmax$ (95\% intervals): with dates in the question
+\texttt{known} looks far better for most models; with dates removed only
+Gemini keeps an advantage, and with look-alike names only Clef flash does.}
 \label{fig:cross}
 \end{figure*}
 
-We re-ran every study, condition and replicate on Gemini Decision 1 and
-GPT-6 Luna (\cref{tab:cross,fig:cross}; details in \cref{app:cross}).
+We re-ran every study, condition and replicate on five further decision
+models that take the same answer types: Gemini Decision 1, GPT-6 Luna,
+Perplexity Decider v1.3 and its flash variant, and Clef flash
+(\cref{tab:cross,fig:cross}; models and runs in \cref{app:cross}). All six
+answered the same items, except that GPT-6 Luna refuses some.
 
-\textbf{The salience failures are Jev's.} With no answer-relevant
-information Gemini is close to uniform (opaque codes 0.03 / 0.02, fair die
-0.19), and its Choice probabilities follow stated odds (error 0.04, against
-0.23 for Jev). GPT-6 Luna lies in between. On a fair die a single call puts
-0.50 on whichever face is shown first: a display-position bias that averages
-out over option orders, unlike Jev's preference for the label ``one''. One
-yes/no question per outcome recovers stated odds for all three.
+\textbf{Uniform over meaningless labels is common; uniform over equally
+likely outcomes is not.} With no answer-relevant information, Gemini, both
+Perplexity models and Clef flash are close to uniform over opaque intent
+codes (0.02--0.03), while Jev (0.32 / 0.36) and GPT-6 Luna (0.24 / 0.26)
+back a salient code. Told the chances of a future draw, however, most models
+put most of their Choice probability on the likeliest outcome
+(\cref{fig:scenarios}a): instructed Choice is off by 0.14--0.23 for every
+model except Gemini (0.04), and a single call on a fair die puts 0.28--0.80
+on one face for every model except Gemini (0.19); GPT-6 Luna's mass goes to
+whichever face is shown first. One yes/no question per outcome is better
+than Choice for every model, but only Jev, Gemini and GPT-6 Luna come within
+0.03 of the stated chances; the Perplexity models and Clef flash are off by
+0.08--0.11. A new failure appears in the opposite direction: Clef flash is
+badly underconfident once it is given examples, right 92\% / 96\% of the
+time with eight examples per intent at confidence 0.59 / 0.55 (SmoothECE
+0.33 / 0.41), so more evidence does not make every model calibrated.
 
 \textbf{Overconfidence past a boundary recurs, at a model-specific point.}
-Like Jev, Gemini answers ``no'' to 92\% of news questions after late 2024
-and is 0.27 overconfident there, though its confidence stays flat rather
-than rising. Recalibrating on earlier months again leaves a gap ($+0.21$).
-GPT-6 Luna loses 10 points of accuracy at 2024-11, but its confidence falls
-with it, so one confidence map serves both periods ($\chi^2_2=4.2$). Its own
-break comes later. Through March 2026 its confidence matches its accuracy
-(gap $-0.01$). When the change point is re-selected with at least three
-months on each side (the main procedure needs six, which rules out any
-change after February 2026), GPT-6 Luna's falls at April 2026 in 50\% of
-resamples (62\% on the panel from 2025), with an accuracy drop of 0.18
-[0.12, 0.26]; afterwards accuracy is 0.52 at confidence 0.66. The same
-procedure finds no later change for Jev or Gemini. GPT-6 Luna answers the
-November 2024 to March 2026 questions correctly 70\% of the time, so those
-questions are answerable. The drop moves with the model, so it is not
-explained by the later questions being harder; only four months follow
-GPT-6 Luna's break. Information beyond top confidence (answer, dates, text,
-$P(\text{known})$) narrows but never closes the gap: fitted before each
-model's own boundary, every recalibrator we tried still leaves $+0.13$ to
-$+0.25$ (\cref{tab:forward}).
+Every model loses accuracy on the dated news, but where the drop falls
+depends on the model (\cref{fig:boundary}). Re-selected in each of 2{,}000
+bootstraps, the first month after the change is 2024-11 for Jev and Clef
+flash, 2024-12 for Gemini, 2025-02 for Perplexity flash, 2025-07 for
+Perplexity and April 2026 for GPT-6 Luna, with drops of 0.10 to 0.26.
+GPT-6 Luna's change is found only when three months per side are allowed
+(the main procedure needs six, which rules out any change after February
+2026), and only four months follow it; through March 2026 its confidence
+matches its accuracy (gap $-0.01$), afterwards accuracy is 0.52 at
+confidence 0.66. GPT-6 Luna answers the November 2024 to March 2026
+questions correctly 70\% of the time, so those questions are answerable:
+the drop moves with the model and is not explained by the later questions
+being harder. Only Jev and Gemini answer ``no'' to more than 90\% of the
+later questions (the others 38--58\%; true share 51.5\%), so that strong
+default is theirs, and only Jev's confidence rises after its boundary. Yet
+past its own boundary every model stays overconfident: a confidence map
+fitted before the boundary leaves $+0.08$ to $+0.25$, largest for Jev and
+Gemini, and information beyond top confidence (answer, dates, text,
+$P(\text{known})$) narrows but never closes the gap (\cref{tab:forward}).
 
-\textbf{Questions about the case largely transfer.} For all three models,
-\texttt{settled} separates unknown facts from chance draws perfectly, and
-\texttt{enough} beats confidence on the same HotpotQA items. Two failures
-are specific to GPT-6 Luna. It calls nearly every made-up future event
-settled (mean 0.98 with tense cues; it refuses 72\% of these requests), and
-its \texttt{enough} does not fall when a deciding fact is deleted from a
-policy case (AUROC 0.31).
+\textbf{Questions about the case largely transfer, with exceptions.}
+\texttt{settled} separates unknown facts from chance draws perfectly for all
+six models, and from tense alone for all but GPT-6 Luna (0.91) and
+Perplexity flash (0.40). \texttt{enough} beats confidence on the same
+HotpotQA items for every model, by 0.08--0.11 for five of them but only 0.01
+for Clef flash (0.81 against 0.80), whose gain over word-overlap features is
+also small ($+0.01$, against $+0.02$ to $+0.03$ for the others). When a
+deciding fact is deleted from a policy case, \texttt{enough} falls for every
+model except GPT-6 Luna (AUROC 0.31; the others 1.00). GPT-6 Luna also calls
+nearly every made-up future event settled (mean 0.98 with tense cues; it
+refuses 72\% of these requests).
 
-\textbf{``Do you know?'' does not beat answer uncertainty under the name
-control for any model.} With look-alike names, \texttt{known} trails
-$1-\pmax$ for all three: Jev $-0.02$ [$-0.05$, 0.01], Gemini $-0.05$
-[$-0.07$, $-0.02$], GPT-6 Luna $-0.21$ [$-0.24$, $-0.17$]. With dates
-removed, Jev shows no advantage and GPT-6 Luna is worse ($-0.09$). Gemini
-keeps an advantage ($+0.12$ [0.08, 0.15]) that survives every check we ran:
-within quintiles of a text-only period score it is $+0.13$ [0.09, 0.18];
-added to that text model, \texttt{known} raises AUROC by 0.03 [0.02, 0.04]
-while confidence adds nothing; and it holds on the pairs judged
-answer-preserving ($+0.25$) and when every pair whose label could be
-questioned is dropped ($+0.12$). This comparison targets period membership,
-which remains a proxy for what the model knows, but Gemini's familiarity
-answer carries period information that neither its confidence nor the
-question text captures (Gemini minus Jev: $+0.08$ [0.02, 0.14]). GPT-6 Luna's \texttt{known} is weak even on the
-original contrasts. Instead it refuses where answers cannot be known: it
-refuses at least one question for 89\% of fixed but unknown generated facts
-and 26\% of fabricated entities, against 1.6\% of real PopQA subjects. As a
-signal, refusal separates unknown from stated generated facts almost
-perfectly (AUROC 0.95), fabricated from real people only weakly (0.62,
-against 0.87 for $1-\pmax$), and carries nothing on news (0.51), where it
-mostly declines the \texttt{known} question while still answering; a
-confidence threshold beats it at every error cost we tried. Refusal is a
-channel our design did not anticipate. Scoring refusals as no preference instead of
-leaving them out changes none of these conclusions (\cref{tab:crossfull}).
+\textbf{``Do you know?'' rarely beats answer uncertainty under the cue
+controls.} On the original contrasts \texttt{known} looks strong for most
+models (pseudo-word names 0.81--0.91, GPT-6 Luna 0.55; dated news 0.87--0.96
+for Jev, Gemini and both Perplexity models). With look-alike names it trails
+$1-\pmax$ for five models (resampled by the real people whose names were
+recombined: Jev $-0.02$ [$-0.06$, 0.02], Gemini $-0.05$ [$-0.08$, $-0.02$],
+Perplexity $-0.07$ [$-0.10$, $-0.03$], Perplexity flash $-0.04$ [$-0.09$,
+$-0.00$], GPT-6 Luna $-0.21$ [$-0.25$, $-0.17$]) and beats it only for Clef
+flash ($+0.06$ [0.03, 0.09]). In the pre-registered test on fresh names,
+registered for Jev 1.14.0, Gemini and GPT-6 Luna and applied unchanged to
+the other three, it beats answer uncertainty for no model (Clef flash
+$+0.01$ [$-0.05$, 0.06]; \cref{app:fresh}). With dates removed it is no
+better than answer uncertainty for five models (Jev $+0.02$, the others
+$-0.02$ to $-0.09$). Gemini is the exception ($+0.12$ [0.08, 0.15]), and its
+advantage survives every check we ran: within quintiles of a text-only
+period score it is $+0.13$ [0.09, 0.18]; added to that text model,
+\texttt{known} raises AUROC by 0.03 [0.02, 0.04] while confidence adds
+nothing; and it holds on the pairs judged answer-preserving ($+0.25$) and
+when every pair whose label could be questioned is dropped ($+0.12$). Period
+membership remains a proxy for what the model knows, but Gemini's
+familiarity answer carries period information that neither its confidence
+nor the question text captures (Gemini minus Jev: $+0.08$ [0.02, 0.14]).
+GPT-6 Luna's \texttt{known} is weak even on the original contrasts. Instead
+it refuses where answers cannot be known: it refuses at least one question
+for 89\% of fixed but unknown generated facts and 26\% of fabricated
+entities, against 1.6\% of real PopQA subjects. As a signal, refusal
+separates unknown from stated generated facts almost perfectly (AUROC 0.95),
+fabricated from real people only weakly (0.62, against 0.87 for $1-\pmax$),
+and carries nothing on news (0.51), where it mostly declines the
+\texttt{known} question while still answering; a confidence threshold beats
+it at every error cost we tried. No other model refuses. Scoring refusals as
+no preference instead of leaving them out changes none of these conclusions
+(\cref{tab:crossfull}).
 
 \textbf{A ``not known'' option} helps Gemini at every share of boundary
-questions ($+0.02$ to $+0.07$) and costs GPT-6 Luna accuracy at every share
-($-0.04$ to $-0.05$), so its value has to be checked per model.
+questions ($+0.02$ to $+0.07$) and Jev only when such questions are common;
+for the other four models it costs accuracy at every share ($-0.01$ to
+$-0.05$; \cref{fig:recal}b). Its value has to be checked per model.
+
+\subsection{Two further tests: dates alone, and knowledge versus context}
+\label{sec:further}
+
+Two experiments, planned before they were run, test the central reading
+directly on all six models (Jev answered as \texttt{jev-1.14.0}; together
+they cost about \$0.92).
+
+\textbf{Does the date alone move the readouts?} We gave 120 made-up events
+dates spread from January 2020 to October 2026 (and a no-date version), with
+today stated as 1 December 2026. If the post-boundary signal were a date
+heuristic, $P(\text{known})$ and confidence would step down at each model's
+own boundary. No model shows such a step: every change is at most 0.02 in
+absolute size, against effects of 0.1--0.3 on the news panel. Five models
+instead recognise the events as unfamiliar at every date ($P(\text{known})$
+0.002--0.21 against 0.33--0.67 for real news before their boundary); GPT-6
+Luna claims to know them (0.98 asked as yes/no, 0.86 in the choice format, against 0.39 for real news), with no step at its boundary either. The answers
+still carry too much confidence for questions nobody can answer (mean
+$\pmax$ 0.28--0.68, uniform 0.25), and two models misjudge past made-up
+events as unsettled (Perplexity flash 0.02, Clef flash 0.37; the others at
+least 0.86).
+
+\textbf{Does \texttt{enough} track the context or the model's knowledge?}
+For 300 real and 300 made-up subjects we varied the supplied context
+(supporting, withheld, irrelevant or misleading) and, for each model,
+classified the real subjects as known or unknown from four closed-book
+wordings. Two endpoints were fixed in advance. (i) With the deciding fact
+withheld, asking whether the model knows the answer ``without the facts
+given'' separates made-up from known subjects no better than confidence:
+equivalent within $\pm0.05$ for Jev ($+0.00$), Gemini ($-0.01$), GPT-6 Luna
+($-0.01$) and Clef flash ($+0.01$), and modestly better for the Perplexity
+models ($+0.06$ [0.02, 0.10] and $+0.06$ [0.01, 0.10]). (ii) \texttt{enough}
+follows the context, not the knowledge: it separates supporting from
+withheld context with AUROC 0.96--1.00 for known and made-up subjects alike,
+on every model, with differences within $\pm0.05$. With the fact withheld,
+$P(\text{enough})$ is 0.01--0.18 for five models (GPT-6 Luna about 0.5).
+Misleading context overrides knowledge without \texttt{enough} noticing: on
+subjects the model knows, it picks the wrong option the context states (0.99
+or more for five models, 0.66 for Clef flash) while $P(\text{enough})$ stays
+at 0.84--0.99. The models recognise missing evidence in the case, not their
+own missing knowledge. A character n-gram classifier on the question text
+cannot tell the made-up items from the real ones (AUROC 0.50 [0.45, 0.55],
+folds grouped by subject), so these results are not driven by how the names
+look; the real subjects the models know are mostly famous, so (i) is a
+lenient test of \texttt{known}.
 
 % ---------------------------------------------------------------------------
 \section{Discussion}
@@ -1031,13 +1199,15 @@ advantage over confidence. For Jev, gaps in the case are therefore better
 \emph{queried} than read from a single distribution, whereas the familiarity
 question provides no evidence of memory-gap detection beyond confidence once
 the measured cues are controlled; our labels of such gaps are proxies.
-Running the full protocol on two other decision models shows which of these
-conclusions travel. Confidence fails past a knowledge boundary in all three,
-at a point and to a degree that depend on the model. The questions about the
-case largely transfer. The familiarity question never beats answer
-uncertainty under the name control. The salient guesses with no information
-are Jev's. Three closed models queried at one time are not a sample of
-decision models. We do not claim
+Running the full protocol on five other decision models shows which of
+these conclusions travel. Confidence stays overconfident past a knowledge
+boundary in all six, at a point and to a degree that depend on the model.
+Choice distributions that bet on the likeliest outcome are common; salient
+guesses over meaningless labels are not (Jev and GPT-6 Luna only). The
+questions about the case largely transfer, with model-specific exceptions.
+The familiarity question beats answer uncertainty under the name control for
+one model of six, and on pre-registered fresh names for none. Six closed
+models queried at one time are not a sample of decision models. We do not claim
 these questions recover a general epistemic state; each catches the gap it
 asks about.
 
@@ -1056,17 +1226,19 @@ settled, and state that retrieved context may be irrelevant. To recover explicit
 yes/no question per outcome and rescale the readings to sum to one. This is
 validated against the stated odds, including expected proper scores under the
 stated process (\cref{app:scores}); for real-world outcomes it is untested.
-These recommendations come from Jev. On the other two models the
-\texttt{settled} question on generated scenarios, \texttt{enough} on
-HotpotQA and one yes/no question per outcome held. The ``not known'' option
-and \texttt{enough} on policy cases did not hold for every model, so each
-should be validated on the model being deployed.
+These recommendations come from Jev. On all six models the
+\texttt{settled} question on generated scenarios and \texttt{enough} on
+HotpotQA held, and one yes/no question per outcome beat Choice for stated
+chances, though within 0.03 of them for only three models. The ``not
+known'' option, \texttt{settled} inferred from tense and \texttt{enough} on
+policy cases did not hold for every model, so each should be validated on
+the model being deployed.
 
 \section{Conclusion}
 
 On the familiar closed-choice benchmarks we tested, Jev's confidence tracks
-how likely an answer is to be right, but it does not show what the model does
-not know: with nothing to go on
+how likely an answer is to be right, but it does not reliably identify the
+missing-knowledge conditions we tested: with nothing to go on
 it backs a salient guess, and past its knowledge boundary it grows more
 confident in a way that confidence-only recalibration does not repair.
 Targeted questions on the same call---is the outcome settled, is there enough
@@ -1074,24 +1246,30 @@ information---discriminate gaps in the case on the tested contrasts, while
 asking whether it knows the answer mostly reads surface cues. Gaps in the case
 can be asked about; gaps in the model's knowledge remain hard to see from
 outside, and auditing them requires
-controls that remove the cues a model can read instead. On two other
-decision models the salience failures disappear or shrink, but overconfidence
-past a model-specific boundary and the limits of ``do you know?'' remain.
+controls that remove the cues a model can read instead. Across six decision
+models, overconfidence past a model-specific boundary and the limits of ``do
+you know?'' remain, and only Gemini reports stated odds faithfully. In short,
+these models recognise missing evidence, not their own missing knowledge,
+with two qualifications: \texttt{enough} adds only modestly to word-overlap
+features ($+0.03$ AUROC), and Gemini's \texttt{known} keeps a modest signal
+on news with dates removed (Clef flash's does so on look-alike names, but
+not on pre-registered fresh names).
 
 
 
 \section*{Code availability}
 The code for the experiments and analyses, including the backends for all
-three decision APIs, is available at
+six decision models, is available at
 \url{https://github.com/Syntheme/beyond-answer-confidence}.
 
 \section*{Limitations}
 \label{sec:limitations}
 
-\textbf{Scope.} The full protocol was run on three closed decision models,
-each at one version and point in time. The controls and robustness
-analyses were designed around Jev's results, and three models are not a
-sample, so we make no claim about decision models or LLMs in general.
+\textbf{Scope.} The full protocol was run on six closed decision models,
+each at one version and point in time; two were reached on a free tier
+through a third-party router, whose service may change. The controls and
+robustness analyses were designed around Jev's results, and six models are
+not a sample, so we make no claim about decision models or LLMs in general.
 \textbf{Refusals.} GPT-6 Luna refuses 5.5\% of requests, mostly where the
 answer cannot be known. Its main-reading samples are therefore smaller and
 selected (e.g.\ 1{,}187 of 1{,}600 fabricated entities); scoring refusals as
@@ -1113,9 +1291,10 @@ sampled pairs come from a single annotator (an AI assistant following a
 written protocol) and only describe how removal fails; no conclusion depends
 on them, since the masked results use every masked item. \textbf{Observational boundary.} The knowledge boundary is an
 accuracy change point in dated news, not a verified training cutoff, and
-topic or style may change with it. GPT-6 Luna's high accuracy on the later
-questions and its later break narrow this concern but do not remove it; only
-four months follow its break. \textbf{One dated panel.} All boundary
+topic or style may change with it. Change points that differ between
+models (five distinct months across six models) and GPT-6 Luna's high
+accuracy on the later questions narrow this concern but do not remove it;
+only four months follow GPT-6 Luna's break. \textbf{One dated panel.} All boundary
 findings rest on a single dated panel (Daily Oracle, latest revision 19 July
 2026); no fresher panel was available, so they have not been confirmed on new
 questions. \textbf{Model versions.} The audited Jev version is no longer
@@ -1134,7 +1313,8 @@ outcome or the best answer; an explicit scoring rule moves
 \texttt{jev-1.14.0}'s Choice towards outcome probabilities, so our
 plain-wording figures describe the outcome reading.
 \textbf{Scores, not probabilities.} The follow-up answers are validated as
-rankings, not as calibrated probabilities of an epistemic state.
+rankings, not as calibrated probabilities of an epistemic state; scored as
+probabilities, most are miscalibrated (\cref{app:fucal}).
 \textbf{Decision value.} Benefits of the ``not known'' option depend on how
 often boundary questions occur. Some answer-filter comparisons use thresholds
 chosen on held-out questions, but cost-based utility and a complete deployment
@@ -1405,6 +1585,84 @@ Logistic: $\pmax$ + answer & $+0.159$ / $+0.200$ & $+0.152$ / $+0.184$ & $+0.175
 \section{Additional results}
 \label{app:more}
 
+\subsection{Jev's figures in detail}
+\label{app:jevfigs}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{knowledge_boundary.png}
+\caption{Jev only. Knowledge boundary. (a) PopQA: confidence tracks accuracy across
+popularity quintiles, but fabricated entities still get 0.52 on a top option,
+while $P(\text{known})$ drops to 0.20. (b) Daily Oracle yes/no questions by
+quarter: after the observed accuracy break (change point, around late 2024) accuracy falls to
+chance while confidence \emph{rises}; $P(\text{known})$ declines steadily, a
+signal carried mostly by the dates in the questions (\cref{sec:followups}).}
+\label{fig:boundaryjev}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{change_point.png}
+\caption{Jev only. Daily Oracle yes/no questions around the change point (2024-11).
+(a) Accuracy at equal confidence (95\% month-cluster intervals):
+lower and nearly flat after the change point, so a common map of
+confidence cannot match accuracy at each value on both sides. (b) Accuracy at matched coverage as the
+share of post-change questions varies: a ``not known'' option beats a
+confidence threshold when such questions are common and beats thresholding
+``do you know?'' at every mix. The dotted line marks the share in our date
+panel, not a deployment prevalence.}
+\label{fig:recaljev}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{knowledge_chance.png}
+\caption{Jev only. Knowledge$\times$chance scenarios (480 generated questions). (a) Stated
+chances of a future draw vs.\ Jev's Choice probabilities: nearly all mass on
+the likeliest outcome, ties broken towards the outcome mentioned first. (b) A
+fixed fact, progressively revealed: right direction, too confident
+throughout. (c) The \texttt{settled} question separates fixed-but-unknown
+answers from future draws perfectly.}
+\label{fig:scenariosjev}
+\end{figure*}
+
+\subsection{Are the follow-up answers calibrated probabilities?}
+\label{app:fucal}
+
+Scored as probabilities of their construct labels, the follow-up answers
+rank well but are mostly not calibrated (\cref{tab:fucal}). We report the
+Brier skill score (1 minus the Brier score over that of always predicting
+the base rate) with SmoothECE, because on balanced sets a constant forecast
+already has a SmoothECE near zero. \texttt{settled} separates the scenario
+classes perfectly for every model, but Jev's answers sit near 0.87 and 0.13
+rather than 1 and 0. GPT-6 Luna answers ``settled'' with about 0.99 for past
+and future made-up events alike, and Perplexity flash with about 0.03.
+$P(\text{known})$ averages 0.45--0.52 for four models on a set where 90\% of
+subjects are real, so its level is far from a probability of knowing even
+where its ranking is good.
+
+\begin{table}[h]
+\centering\small
+\caption{Calibration of the follow-up answers against their construct
+labels: Brier skill score / SmoothECE (positive skill means better than
+always predicting the base rate).}
+\label{tab:fucal}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r l l l l l l@{}}
+\toprule
+Contrast & Base rate & Jev & Gemini & GPT-6 Luna & Pplx & Pplx flash & Clef flash \\
+\midrule
+\texttt{settled}: unknown fact vs.\ future draw & .50 & +.93 / .13 & +.96 / .07 & +.65 / .10 & +1.00 / .01 & +.22 / .30 & +.43 / .25 \\
+\texttt{settled}: made-up past vs.\ future, tense & .50 & +.80 / .18 & +.95 / .09 & $-$.95 / .64 & +1.00 / .01 & $-$.88 / .47 & $-$.28 / .39 \\
+\texttt{enough}: HotpotQA, complete or not & .33 & +.60 / .08 & +.61 / .07 & +.23 / .18 & +.61 / .07 & +.62 / .06 & +.19 / .12 \\
+\texttt{enough}: policy case, fact deleted & .50 & +.91 / .13 & +.86 / .10 & $-$.93 / .42 & +1.00 / .01 & +.98 / .03 & +.90 / .09 \\
+\texttt{known}: fabricated vs.\ all real & .90 & $-$1.95 / .42 & $-$1.64 / .38 & $-$3.53 / .44 & $-$.63 / .26 & $-$.03 / .13 & $-$2.34 / .45 \\
+\texttt{known}: look-alike vs.\ obscure real & .48 & $-$.07 / .23 & +.12 / .19 & $-$.48 / .36 & +.04 / .10 & $-$.15 / .25 & +.06 / .17 \\
+\texttt{known}: news, dates removed & .50 & $-$.26 / .27 & +.10 / .08 & $-$.50 / .26 & $-$.21 / .17 & $-$.17 / .15 & $-$.30 / .21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Surface-cue controls for the follow-up questions}
 \label{app:cues}
 
@@ -1659,15 +1917,44 @@ own share $s=0.27$, and $+0.051$ [0.016, 0.092] at $s=0.5$; against a
 errors nearly vanish with the option (6 of 1{,}191 answers vs.\ 330), but this
 count is format-dependent (three-way vs.\ two-way distributions).
 
-\paragraph{Wording robustness.} Fourteen paraphrased, reversed and adversarial
-wordings of the three follow-up questions all rank the relevant contrast with
-AUROC 0.87--1.00, including adversarial \texttt{settled} cases that pit meaning
-against chance or future-tense words; absolute levels vary (for \texttt{known},
+\paragraph{Wording robustness.} Ten rewordings of the three follow-up
+questions (for \texttt{settled} three paraphrases and a reversal, for
+\texttt{known} and \texttt{enough} two paraphrases and a reversal each) and
+the three original wordings all rank the relevant contrast with AUROC
+0.87--1.00. \texttt{settled} was measured on nine scenario cells, including
+four adversarial cells that pit meaning against chance or future-tense words;
+\texttt{enough} on 300 HotpotQA questions (within the two-paragraph cells
+0.95--0.97); \texttt{known} on 400 fabricated entities and 400 real subjects; absolute levels vary (for \texttt{known},
 real subjects get 0.52--0.79 across wordings). For \texttt{known} these are the
 original, cue-bearing contrasts (\cref{app:cues}).
 
-\section{Two other decision models}
+\section{Other decision models}
 \label{app:cross}
+
+\begin{table}[h]
+\centering\small
+\caption{The six decision models: the version string each response
+reported, how it was reached, when, and how it behaves as an instrument.
+Replicates are calls per cell; distinct $\pmax$ values are counted on the
+6{,}320 dated news questions (fewer items for GPT-6 Luna). Retest: the same
+102 cached requests re-sent on 30 November 2026 through each model's own
+route and compared with the cached answers.}
+\label{tab:models}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.08\textwidth} l r r r >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Model & Version reported & Access & Collected (2026) & Determ. & Repl. & Refused & Distinct $\pmax$ & Retest, 30 Nov \\
+\midrule
+Jev & \nolinkurl{jev-1.13.0} & TypeSafe API (\texttt{jev-latest}) & 26--30 Sep & no & 3 & 0 & 151 & drifted to 1.14.0 (median .09); 1.14.0 stable since 20 Nov \\
+Gemini Decision 1 & \nolinkurl{gemini-decision-1} & Google Decisions API (\texttt{v1beta}) & 18--20 Nov & yes & 3 & 0 & 6{,}319 & identical \\
+GPT-6 Luna & \nolinkurl{gpt-6-luna} & OpenAI Decisions API & 19--20 Nov & yes & 3 & 5.5\% & 51 & identical \\
+Perplexity Decider & \nolinkurl{perplexity/pplx-decider-v1.3-20261112} & OpenRouter, free tier & 24 Nov & no & 3 & 0 & 6{,}318 & within replicate noise \\
+Perplexity Decider flash & \nolinkurl{perplexity/pplx-decider-flash-v1.3-20261112} & OpenRouter, free tier & 24 Nov & no & 3 & 0 & 6{,}320 & within replicate noise \\
+Clef flash & \nolinkurl{cloudflare/clef-flash} & OpenRouter, pinned to DeepInfra & 26--27 Nov & nearly & 1 & 0 & 1{,}336 & near-identical (median .003) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Models and requests.} Gemini Decision 1 (\texttt{gemini-decision-1},
 Google's Decisions API, \texttt{v1beta}) was queried on 18--19 November 2026.
@@ -1685,13 +1972,71 @@ instrument-check items with Gemini and 20\% with GPT-6 Luna (Jev 20\%).
 The Jev columns here were regenerated from the cached Jev responses by the
 same code and match the values reported in the main text.
 
+Perplexity Decider v1.3 and Perplexity Decider flash v1.3 were queried on
+24 November 2026 through OpenRouter's decisions endpoint on its free tier;
+every response named the same dated version
+(\texttt{perplexity/pplx-decider-v1.3-20261112} and the flash equivalent),
+but a free endpoint is not guaranteed to stay the same. About half of
+repeated requests return different probabilities, so, as for Jev, every cell
+was asked three times. Clef flash (\texttt{cloudflare/clef-flash}) was
+queried on 26--27 November 2026 through the same endpoint, pinned to one
+provider (DeepInfra) without fallback. Its repeats were identical or nearly
+so (a later retest: median difference 0.003, 90th percentile 0.03), so each
+request was sent once and its rows come from one call. None of the three
+refused a question.
+
 \paragraph{Scale.} Gemini: 575{,}374 distinct calls covering all 575{,}960
 requests (none missing), 767.2 million billed input tokens, about \$76.72.
 GPT-6 Luna: 568{,}963 calls covering 569{,}546 requests, 721.4 million
 billed input tokens, about \$72.14. GPT-6 Luna has fewer requests because
 the second look and the cue controls are built from first answers, and items
-whose first answer was refused were not followed up. As for Jev, costs are
-estimates from billed token counts.
+whose first answer was refused were not followed up. Perplexity Decider and
+its flash variant: 583{,}520 requests each (582{,}934 distinct, none
+missing), 782.8 million input tokens each, no charge on the free tier. Clef
+flash: 207{,}777 calls, 383.4 million billed input tokens, about \$7.28. As
+for Jev, costs are estimates from billed token counts.
+
+\paragraph{Further results for the newer models.} \Cref{tab:crossnew} adds
+measurements beyond \cref{tab:cross}. Clef flash is the only model that is
+badly underconfident once informed: with eight examples per intent its
+accuracy is 0.92 / 0.96 at confidence 0.59 / 0.55. The Perplexity models are
+the most overconfident on fabricated entities, and the least calibrated on
+PopQA. On fresh names the pre-registered difference $D$ is $-0.072$
+[$-0.141$, $-0.005$] for Perplexity (\texttt{known} worse), $-0.058$
+[$-0.127$, 0.014] for Perplexity flash and $+0.008$ [$-0.050$, 0.060] for
+Clef flash (both inconclusive). On paraphrased PopQA questions
+$P(\text{known})$ predicts correctness worse than confidence for all three
+($-0.12$, $-0.12$, $-0.07$). An explicit log-score instruction does not move
+their Choice answers towards stated odds (devices, total variation 0.35
+$\to$ 0.55, 0.31 $\to$ 0.31, 0.27 $\to$ 0.26).
+
+\begin{table}[h]
+\centering\small
+\caption{Further measurements on the three models reached through
+OpenRouter (point estimates).}
+\label{tab:crossnew}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Measurement & Perplexity & Perplexity flash & Clef flash \\
+\midrule
+Banking77, 1 example: accuracy / $\sece$ & .747 / .096 & .718 / .116 & .799 / .029 \\
+Banking77, 8 examples: accuracy / $\pmax$ / $\sece$ & .926 / .932 / .020 & .896 / .894 / .024 & .922 / .592 / .330 \\
+CLINC150, 8 examples: accuracy / $\pmax$ / $\sece$ & .987 / .983 / .009 & .971 / .952 / .025 & .962 / .549 / .413 \\
+Two dice: $P(7)$ (stated .167) & .95 & .88 & .68 \\
+Loaded die: $P$(50\% face) & .96 & .97 & .93 \\
+Fabricated entities: share with $\pmax\ge0.5$ & 66\% & 62\% & 26\% \\
+PopQA: accuracy / $\sece$ & .646 / .094 & .589 / .105 & .637 / .028 \\
+MMLU-Redux: $\sece$ (accuracy) & .013 (.906) & .042 (.835) & .058 (.932) \\
+MMLU-CF: $\sece$ (accuracy) & .120 (.726) & .152 (.667) & .102 (.669) \\
+ANLI: $\sece$ (accuracy) & .040 (.757) & .102 (.670) & .105 (.662) \\
+SimpleQA without leaked items: accuracy / $\sece$ & .707 / .030 & .682 / .030 & .714 / .063 \\
+``Not known'': coverage after 2024-11 & 70.1\% & 17.4\% & 15.8\% \\
+``Paragraphs may be irrelevant'': accuracy, no support & .771 $\to$ .814 & .652 $\to$ .758 & .720 $\to$ .743 \\
+SelfAware unanswerable, AUROC & .913 & .882 & .845 \\
+ChaosNLI entropy vs.\ human entropy, $\rho$ & .468 & .471 & .405 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Refusals.} GPT-6 Luna may refuse some questions in a request and
 answer the rest. 31{,}090 requests (5.5\%) contain a refusal. Refusals
@@ -1718,7 +2063,11 @@ contiguous-partition bound is 0.008 (random months 0.002, $p=0.03$; Jev
 0.047 against 0.005).
 
 \paragraph{Change point.} Re-selected in 2{,}000 resamples, the first month
-after Gemini's break is 2024-12 in 70\% of them (2024-11 in 17\%). For GPT-6
+after Gemini's break is 2024-12 in 70\% of them (2024-11 in 17\%). With at
+least three months per side, the newer models' changes fall at 2025-07 for
+Perplexity (66\% of resamples; drop 0.16 [0.13, 0.22]), 2025-02 for
+Perplexity flash (58\%; 0.17 [0.15, 0.21], with a second, smaller step at
+2025-06) and 2024-11 for Clef flash (51\%; 0.10 [0.08, 0.14]). For GPT-6
 Luna the main procedure, which keeps at least six months on each side and so
 cannot place a change after February 2026, is unstable: 2026-02 in 30\%,
 2025-02 in 20\% and 2025-11 in 19\% of resamples. With at least three months
@@ -1734,7 +2083,7 @@ from its own April 2026 change point.
 answered (95\% intervals): news accuracy after 2024-11, Gemini minus Jev
 $+0.018$ [$-0.001$, 0.033] and GPT-6 Luna minus Jev $+0.132$; overconfidence
 left by forward recalibration, Gemini minus Jev $+0.015$ [$-0.002$, 0.038]
-and GPT-6 Luna minus Jev $-0.154$; in April--July 2026 all three answer
+and GPT-6 Luna minus Jev $-0.154$; in April--July 2026 Jev, Gemini and GPT-6 Luna all answer
 about 0.51 correctly, while GPT-6 Luna's confidence is 0.21 [0.18, 0.23]
 lower than Jev's; \texttt{known} minus answer uncertainty with dates removed,
 Gemini minus Jev $+0.082$ [0.019, 0.136] and GPT-6 Luna minus Jev $-0.089$;
@@ -1745,7 +2094,7 @@ on few common items ($n=51$ and 208).
 
 {\small
 \begin{longtable}{@{}p{0.36\textwidth} l l l l@{}}
-\caption{Further measurements on the three models. ``Luna (u)'' is GPT-6
+\caption{Further measurements on Jev, Gemini Decision 1 and GPT-6 Luna (the other three models: \cref{tab:crossnew}). ``Luna (u)'' is GPT-6
 Luna's sensitivity reading (refusals scored as no preference); --- means not
 available in that reading. AUROC pairs are question / answer uncertainty
 (\texttt{enough}: confidence).}
@@ -1813,7 +2162,8 @@ ChaosNLI entropy vs.\ human entropy, $\rho$ & .350 & .390 & .194 & .194 \\
 The runs in this section were made in November 2026 on Jev (then
 \texttt{jev-1.14.0}), Gemini Decision 1 and GPT-6 Luna, using 6.46 million
 input tokens in total (under \$1). Jev results here come from 1.14.0 and are
-not pooled with 1.13.0.
+not pooled with 1.13.0. The two experiments of \cref{sec:further} ran later
+on all six models (about \$0.92 in total, Jev again as 1.14.0).
 
 \paragraph{Pre-registered fresh names.} Before any request, we committed and
 tagged a plan fixing the items, the primary endpoint $D =
@@ -1824,7 +2174,10 @@ first name and surname used once per role) and 184 matched real people from
 the 20--40\% popularity band of PopQA persons, since the least popular fifth
 was used up by the earlier look-alike set. No text-only model identifies the
 made-up names for Jev or Gemini (permutation $p\ge0.18$). GPT-6 Luna refuses
-24\% of the made-up names and 2\% of the real people.
+24\% of the made-up names and 2\% of the real people. The same protocol was
+later applied unchanged to the three newer models (\cref{app:cross}); those
+results are confirmatory only in the sense that the procedure was fixed
+before they were run.
 
 \begin{table}[h]
 \centering\small
