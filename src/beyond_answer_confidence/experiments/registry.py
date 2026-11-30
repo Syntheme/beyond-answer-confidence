@@ -79,6 +79,8 @@ ENTRIES: tuple[Entry, ...] = (
     Entry("paraphrase_stability", f"{_EXP}.paraphrase_stability", "EXPERIMENT"),
     Entry("odds_semantics", f"{_EXP}.odds_semantics", "EXPERIMENT"),
     Entry("distractor_swap", f"{_EXP}.distractor_swap", "EXPERIMENT"),
+    Entry("dated_events", f"{_EXP}.dated_events", "EXPERIMENT"),
+    Entry("knowledge_context", f"{_EXP}.knowledge_context", "EXPERIMENT"),
     # New experiments and analyses: append one Entry per object.
 )
 """Every registered object, in listing order."""

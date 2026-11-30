@@ -10,6 +10,15 @@ and this project adheres to
 
 ### Added
 
+- Two experiments with analyses fixed in advance:
+  - `dated_events`: made-up events (outcome unknowable, all in the past
+    relative to a stated date) re-dated across 2020-01 to 2026-10, plus a
+    no-date control, in a choice and a yes/no format; the step in
+    confidence, `known` and `settled` at each model's own news change point.
+  - `knowledge_context`: real and made-up subjects crossed with supplied
+    context (none, supporting, withheld, misleading, irrelevant), with
+    `enough`, `known` and two context-independent `known` wordings; per-model
+    knowledge groups from four closed-book wordings.
 - An OpenRouter Decisions API backend: any model name containing `/` (e.g.
   `typesafe/jev-1.13`, `perplexity/pplx-decider-v1.3:free`) is answered
   through OpenRouter, which serves many providers' decision models in the
