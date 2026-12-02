@@ -29,6 +29,7 @@ REVISIONS = {
     "mandarjoshi/trivia_qa": "0f7faf33a3908546c6fd5b73a660e0f8ff173c2f",  # pragma: allowlist secret
     "sewon/ambig_qa": "e969d0132f4dd28c2939d55be34f1788c00ccfe7",  # pragma: allowlist secret
     "earino/chaosnli": "bf8d66a1d3434ac8b90ffc392b1b5e44bdf7e439",  # pragma: allowlist secret
+    "2084Collective/kalshibench-v2": "e70c1077093e12ca604429d7f7dc7562127e81f2",  # pragma: allowlist secret
 }
 """Dataset repo -> pinned commit."""
 
@@ -263,6 +264,27 @@ def load_chaosnli(subset: str, data_dir: Path) -> pd.DataFrame:
     """
     path = hf_file("earino/chaosnli", f"raw/chaosNLI_{subset}.jsonl", data_dir)
     return pd.read_json(path, lines=True)
+
+
+def load_kalshibench(data_dir: Path) -> pd.DataFrame:
+    """KalshiBench v2 (1,531 settled yes/no prediction-market questions).
+
+    The dataset declares no licence: it is read locally and never
+    redistributed.
+
+    Args:
+        data_dir: Data directory.
+
+    Returns:
+        One row per question, as published.
+    """
+    return pd.read_parquet(
+        hf_file(
+            "2084Collective/kalshibench-v2",
+            "data/train-00000-of-00001.parquet",
+            data_dir,
+        )
+    )
 
 
 def to_jsonable(value: Any) -> Any:
