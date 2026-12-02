@@ -233,7 +233,7 @@ def test_oof_keeps_groups_out_of_their_own_fold() -> None:
         seen.append((set(groups[train]), set(groups[test])))
         return np.full(len(test), float(len(seen)))
 
-    out = cue._oof(fit, n, y, groups)
+    out = cue.stratified_oof(fit, n, y, groups)
     assert len(seen) == 5
     assert all(not (train_g & test_g) for train_g, test_g in seen)
     # Every item scored once, by its own fold.

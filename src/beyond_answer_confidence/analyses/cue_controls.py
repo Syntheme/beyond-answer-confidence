@@ -178,7 +178,7 @@ def name_features(names: Sequence[str], reference: Sequence[str]) -> np.ndarray:
     return np.asarray(rows, float)
 
 
-def _oof(
+def stratified_oof(
     fit_predict: Callable[[np.ndarray, np.ndarray], np.ndarray],
     n: int,
     y: np.ndarray,
@@ -189,6 +189,15 @@ def _oof(
     Stratification keeps each fold's class balance close to the whole set's;
     without it, out-of-fold AUROC is biased below 0.5 when the text carries
     no signal (each test fold's balance mirrors its training fold's).
+
+    Args:
+        fit_predict: ``(train, test) -> scores for test`` (row indices).
+        n: Number of rows.
+        y: Binary labels (for stratification).
+        groups: Group of each row (never split across folds).
+
+    Returns:
+        One out-of-fold score per row.
     """
     from sklearn.model_selection import StratifiedGroupKFold
 
@@ -301,7 +310,7 @@ def fit_text_controls(
         def fold(train: np.ndarray, test: np.ndarray) -> np.ndarray:
             return fit(train, test, z)
 
-        return _oof(fold, len(texts), z, groups)
+        return stratified_oof(fold, len(texts), z, groups)
 
     for name, fit in text_models(texts, features, embeddings).items():
         res = auroc_interval(scores(fit, labels), np.asarray(y, bool), b, rng, boot)

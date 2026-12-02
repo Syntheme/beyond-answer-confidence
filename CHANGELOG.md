@@ -52,6 +52,26 @@ and this project adheres to
     short side, and trends.
   - `distractor_examples`: how the free-text benchmarks were converted to
     multiple choice, with examples.
+- Seven robustness analyses (offline, from cached answers):
+  - `simpleqa_clean`: SimpleQA Verified with and without the 88 numeric
+    answers whose "acceptable range" note was copied into every option.
+  - `dates_removed_robustness`: `known` against answer uncertainty on the
+    date-removed news under item-validity subsets (optional hand labels via
+    `date_edit_labels`, rule-based deadline labels and their agreement), and
+    within strata of an out-of-fold text-only score.
+  - `enough_overlap`: `enough` against lexical and entity overlap between
+    question and paragraphs (strata, same-question pairs, grouped models).
+  - `refusal_signal`: refusals as a signal of not knowing (per contrast,
+    risk-coverage on one item set, cost-sensitive utility); degenerate for
+    models that never refuse.
+  - `placebo_boundaries`: contiguous placebo boundaries before the cutoff for
+    the exact lower bounds, at matched sample sizes, with the change point
+    optionally re-selected.
+  - `cross_model_intervals`: intervals and paired cross-model differences for
+    the main measurements (`--set models=Label=dir,...`).
+  - `followup_calibration`: calibration of the follow-up probabilities as
+    forecasts of each contrast's label (base rate, Brier and skill,
+    SmoothECE, reliability bins) with unit-level bootstrap intervals.
 
 ### Security
 
