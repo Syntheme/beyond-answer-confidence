@@ -43,6 +43,9 @@ and this project adheres to
     spinner profiles, and a yes/no question per outcome.
   - `distractor_swap`: TriviaQA and PopQA with nearest versus pool-sampled
     wrong options.
+- `kalshi_panel` experiment: settled KalshiBench v2 prediction markets
+  (pinned revision; no licence declared, so evaluated locally only) asked in
+  the yes/no news format with `known`, before and after the model's boundary.
 - Four analyses:
   - `cue_controls`: the cue controls with intervals clustered by person and
     month, and stronger text-only models.
@@ -52,7 +55,7 @@ and this project adheres to
     short side, and trends.
   - `distractor_examples`: how the free-text benchmarks were converted to
     multiple choice, with examples.
-- Seven robustness analyses (offline, from cached answers):
+- Nine robustness analyses (offline, from cached answers):
   - `simpleqa_clean`: SimpleQA Verified with and without the 88 numeric
     answers whose "acceptable range" note was copied into every option.
   - `dates_removed_robustness`: `known` against answer uncertainty on the
@@ -72,6 +75,13 @@ and this project adheres to
   - `followup_calibration`: calibration of the follow-up probabilities as
     forecasts of each contrast's label (base rate, Brier and skill,
     SmoothECE, reliability bins) with unit-level bootstrap intervals.
+  - `known_correctness`: `known` (and `p_max` for reference) scored as a
+    probability of a correct answer on PopQA (all and per popularity fifth),
+    the news with and without dates, all-four-wordings correctness and
+    closed-book knowledge.
+  - `split_change_point`: the news change point selected on half of each
+    month's items (or on alternating months) and the gap, accuracy drop and
+    recalibrated gap measured on the other half.
 
 ### Security
 
