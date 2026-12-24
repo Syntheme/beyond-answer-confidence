@@ -87,6 +87,11 @@ and this project adheres to
 - Locked versions of six transitive dependencies raised past published
   advisories that fail `pip-audit`: aiohttp 3.14.5, certifi 2026.10.23,
   filelock 4.2.12, pillow 13.0.0, setuptools 84.2.1, virtualenv 21.15.9.
+- Locked filelock raised to 4.7.0 and transformers to 5.25.0 (with
+  huggingface-hub 2.8.0) past newer `pip-audit` advisories. The pillow
+  advisory GHSA-rr9w-vmjp-9cg9 (a crash in ImageMath integer division) has
+  no fixed release yet and is ignored in CI: pillow is only a matplotlib
+  dependency here and ImageMath is never used.
 
 ### Fixed
 

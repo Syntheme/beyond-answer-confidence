@@ -129,10 +129,15 @@ jobs:
       - name: pip-audit (full locked tree, all extras and groups)
         # -o rather than a redirect: with FORCE_COLOR set, uv colours the
         # header comments it prints to stdout, which pip-audit cannot parse.
+        # Ignored: pillow GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), a crash in
+        # ImageMath integer division with no fixed release as of 2026-12-24.
+        # Pillow is only a matplotlib dependency here and ImageMath is never
+        # used. Remove the ignore once pillow ships a fix.
         run: |
           uv export --quiet --all-extras --all-groups --no-emit-project \
             --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
           uv run --no-sync pip-audit --strict --progress-spinner off \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 --ignore-vuln CVE-2026-137940 \
             --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
       - name: Install gitleaks (checksum-verified release binary)
         run: |
